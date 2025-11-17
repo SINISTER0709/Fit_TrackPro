@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack Pro - Fitness Dashboard</title>
+
+    <!-- External CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h1>FitTrack Pro</h1>
+            <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+        </div>
+        <div class="nav-item active" data-page="dashboard">
+            <span class="nav-icon">🏠</span>
+            Dashboard
+        </div>
+        <div class="nav-item" data-page="activity">
+            <span class="nav-icon">🏃</span>
+            Activity Log
+        </div>
+        <div class="nav-item" data-page="meals">
+            <span class="nav-icon">🍽️</span>
+            Meal Planner
+        </div>
+        <div class="nav-item" data-page="insights">
+            <span class="nav-icon">📊</span>
+            Insights
+        </div>
+    </div>
+
+    <div class="main-content">
+        <!-- Dashboard Page -->
+        <div class="page active" id="dashboard">
+            <div class="header">
+                <h2>Dashboard</h2>
+                <div class="clock" id="clock"></div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Steps Card -->
+                <div class="card">
+                    <div class="steps-container">
+                        <div class="circle-progress">
+                            <svg width="160" height="160">
+                                <circle cx="80" cy="80" r="70" stroke="#e5e7eb" stroke-width="12" fill="none"/>
+                                <circle id="steps-circle" cx="80" cy="80" r="70" stroke="#60a5fa" stroke-width="12" fill="none" stroke-dasharray="440" stroke-dashoffset="440" stroke-linecap="round"/>
+                            </svg>
+                            <div class="circle-number" id="steps-num">0</div>
+                        </div>
+                        <div class="card-label">Steps (Goal: <span id="steps-goal">10000</span>)</div>
+                        <div class="goal-setter">
+                            <div class="goal-input">
+                                <input type="number" id="goal-input" placeholder="10000" min="1000" step="1000">
+                                <button onclick="setStepsGoal()">Set Goal</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calories Card -->
+                <div class="card calories-card">
+                    <div class="big-number" id="calories-num">0</div>
+                    <div class="card-label">Calories Burned</div>
+                </div>
+
+                <!-- Water Card -->
+                <div class="card water-card">
+                    <div class="card-label">Water Intake</div>
+                    <div class="water-bar-container">
+                        <div class="water-bar" id="water-bar" style="height: 0%"></div>
+                    </div>
+                    <div class="water-amount"><span id="water-num">0</span> / 4L</div>
+                    <div class="water-controls">
+                        <button onclick="addWater(0.25)">+250ml</button>
+                        <button onclick="addWater(0.5)">+500ml</button>
+                        <button onclick="resetWater()">Reset</button>
+                    </div>
+                </div>
+
+                <!-- Weather Card -->
+                <div class="card weather-card">
+                    <div class="card-label" style="margin-bottom: 16px;">Weather Today</div>
+                    <div class="weather-info">
+                        <div class="weather-icon" id="weather-icon">☀️</div>
+                        <div>
+                            <div class="weather-temp" id="weather-temp">28°C</div>
+                            <div class="weather-desc" id="weather-desc">Sunny</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Tip Card -->
+                <div class="card tip-card">
+                    <div class="card-label" style="margin-bottom: 16px;">Daily Tip</div>
+                    <div class="tip-content">
+                        <div class="tip-icon">💡</div>
+                        <div class="tip-text" id="daily-tip">Loading tip...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Achievements Section -->
+            <div class="achievements-section">
+                <h3>🏆 Achievements</h3>
+                <div class="achievements-grid">
+                    <div class="achievement-badge" id="achievement-first">
+                        <div class="achievement-icon">🥇</div>
+                        <div class="achievement-name">First Activity</div>
+                    </div>
+                    <div class="achievement-badge" id="achievement-calories">
+                        <div class="achievement-icon">🔥</div>
+                        <div class="achievement-name">500+ Calories</div>
+                    </div>
+                    <div class="achievement-badge" id="achievement-hydration">
+                        <div class="achievement-icon">💧</div>
+                        <div class="achievement-name">Hydration Hero</div>
+                    </div>
+                    <div class="achievement-badge" id="achievement-steps">
+                        <div class="achievement-icon">👣</div>
+                        <div class="achievement-name">10,000 Steps</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity Section -->
+            <div class="recent-activity-section">
+                <h3>
+                    Recent Activities
+                    <button class="see-more-btn" id="see-more-btn" onclick="toggleRecentActivities()">See More</button>
+                </h3>
+                <div class="recent-activities-list collapsed" id="recent-activities-list">
+                    <!-- Recent activities will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Log Page -->
+        <div class="page" id="activity">
+            <div class="header">
+                <h2>Activity Log</h2>
+                <div class="clock" id="clock2"></div>
+            </div>
+
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="All">All</button>
+                <button class="filter-btn" data-filter="Morning">Morning</button>
+                <button class="filter-btn" data-filter="Afternoon">Afternoon</button>
+                <button class="filter-btn" data-filter="Evening">Evening</button>
+            </div>
+
+            <div class="activity-content-wrapper">
+                <div class="activity-list-section">
+                    <div class="activity-grid" id="activity-list"></div>
+                </div>
+
+                <div class="log-activity-section">
+                    <h3>Log New Activity</h3>
+                    <form id="activity-form" onsubmit="addActivity(event)">
+                        <div class="form-group">
+                            <label for="activity-select">Activity</label>
+                            <div class="select-with-icon">
+                                <span class="activity-icon" id="selected-activity-icon">🏃</span>
+                                <select class="form-input" id="activity-select" required onchange="updateActivityIcon()">
+                                    <option value="">Select activity</option>
+                                    <option value="Running" data-icon="🏃">🏃 Running</option>
+                                    <option value="Cycling" data-icon="🚴">🚴 Cycling</option>
+                                    <option value="Swimming" data-icon="🏊">🏊 Swimming</option>
+                                    <option value="Yoga" data-icon="🧘">🧘 Yoga</option>
+                                    <option value="Walking" data-icon="🚶">🚶 Walking</option>
+                                    <option value="Gym Workout" data-icon="🏋️">🏋️ Gym Workout</option>
+                                    <option value="Dancing" data-icon="💃">💃 Dancing</option>
+                                    <option value="Basketball" data-icon="🏀">🏀 Basketball</option>
+                                    <option value="Football" data-icon="⚽">⚽ Football</option>
+                                    <option value="Tennis" data-icon="🎾">🎾 Tennis</option>
+                                    <option value="Badminton" data-icon="🏸">🏸 Badminton</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group" id="steps-group" style="display: none;">
+                            <label for="activity-steps">Steps Taken</label>
+                            <input type="number" class="form-input" id="activity-steps" placeholder="e.g., 5000" min="1">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="activity-duration">Duration (minutes)</label>
+                            <input type="number" class="form-input" id="activity-duration" placeholder="e.g., 30" min="1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="activity-calories">Calories</label>
+                            <input type="number" class="form-input" id="activity-calories" placeholder="e.g., 200" min="1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="activity-time">Time of Activity</label>
+                            <input type="time" class="form-input" id="activity-time" required>
+                        </div>
+
+                        <button type="submit" class="submit-btn">Add Activity</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Meal Planner Page -->
+        <div class="page" id="meals">
+            <div class="header">
+                <h2>Meal Planner</h2>
+                <div class="clock" id="clock3"></div>
+            </div>
+
+            <div class="meal-grid">
+                <div class="meal-card">
+                    <h3>Breakfast</h3>
+                    <div id="breakfast-items" class="meal-items-container"></div>
+                    <button class="meal-btn edit-meal-btn" onclick="toggleEditMode('breakfast')">✏️ Edit Meals</button>
+                    <button class="meal-btn" onclick="openMealSelector('breakfast')">+ Add Meal</button>
+                </div>
+
+                <div class="meal-card">
+                    <h3>Lunch</h3>
+                    <div id="lunch-items" class="meal-items-container"></div>
+                    <button class="meal-btn edit-meal-btn" onclick="toggleEditMode('lunch')">✏️ Edit Meals</button>
+                    <button class="meal-btn" onclick="openMealSelector('lunch')">+ Add Meal</button>
+                </div>
+
+                <div class="meal-card">
+                    <h3>Dinner</h3>
+                    <div id="dinner-items" class="meal-items-container"></div>
+                    <button class="meal-btn edit-meal-btn" onclick="toggleEditMode('dinner')">✏️ Edit Meals</button>
+                    <button class="meal-btn" onclick="openMealSelector('dinner')">+ Add Meal</button>
+                </div>
+            </div>
+
+            <div class="total-calories">
+                <h3>Total Calories</h3>
+                <div class="total-calories-num"><span id="total-cal">1210</span> kcal</div>
+            </div>
+        </div>
+
+        <!-- Insights Page -->
+        <div class="page" id="insights">
+            <div class="header">
+                <h2>Insights & Summary</h2>
+                <div class="clock" id="clock4"></div>
+            </div>
+
+            <div class="insights-grid">
+                <div class="chart-card">
+                    <h3>Weekly Activity (minutes)</h3>
+                    <div class="chart-container" id="activity-chart"></div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Weekly Calories Burned</h3>
+                    <div class="chart-container" id="calories-chart"></div>
+                </div>
+            </div>
+
+            <div class="stats-card">
+                <h3>Quick Stats</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number" style="color: #3b82f6">7</div>
+                        <div class="stat-label">Active Days</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" style="color: #10b981">3,450</div>
+                        <div class="stat-label">Total Calories</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" style="color: #8b5cf6">12.5</div>
+                        <div class="stat-label">Avg Water (L)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" style="color: #f59e0b">8.2</div>
+                        <div class="stat-label">Hours Sleep</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="action-btn btn-primary" onclick="downloadSummary()">
+                    <span>🔥</span> Download Summary
+                </button>
+                <button class="action-btn btn-secondary" onclick="resetDashboard()">
+                    <span>🔄</span> Reset Dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="modal">
+        <div class="modal-content">Activity Added Successfully!</div>
+    </div>
+
+    <!-- Edit Activity Modal -->
+    <div class="modal" id="edit-activity-modal">
+        <div class="modal-content-large">
+            <div class="modal-header">
+                <h3>Edit Activity</h3>
+                <button class="close-modal" onclick="closeEditModal()">×</button>
+            </div>
+            <form id="edit-activity-form" onsubmit="saveEditActivity(event)">
+                <input type="hidden" id="edit-activity-id">
+                
+                <div class="form-group">
+                    <label>Activity</label>
+                    <div class="select-with-icon">
+                        <span class="activity-icon" id="edit-activity-icon">🏃</span>
+                        <input type="text" class="form-input" id="edit-activity-name" readonly style="background: var(--bg-primary); padding-left: 44px;">
+                    </div>
+                </div>
+
+                <div class="form-group" id="edit-steps-group" style="display: none;">
+                    <label for="edit-activity-steps">Steps Taken</label>
+                    <input type="number" class="form-input" id="edit-activity-steps" placeholder="e.g., 5000" min="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-activity-duration">Duration (minutes)</label>
+                    <input type="number" class="form-input" id="edit-activity-duration" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-activity-calories">Calories</label>
+                    <input type="number" class="form-input" id="edit-activity-calories" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-activity-time">Time of Activity</label>
+                    <input type="time" class="form-input" id="edit-activity-time" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="submit-btn">Save Changes</button>
+                    <button type="button" class="cancel-btn" onclick="closeEditModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Meal Selector Modal -->
+    <div class="modal" id="meal-selector-modal">
+        <div class="modal-content-large">
+            <div class="modal-header">
+                <h3>Select Meal</h3>
+                <button class="close-modal" onclick="closeMealSelector()">×</button>
+            </div>
+            <div class="meal-selector-wrapper">
+                <div class="scroll-arrow left" onclick="scrollMealSelector('left')">←</div>
+                <div class="meal-selector-scroll" id="meal-selector-scroll"></div>
+                <div class="scroll-arrow right" onclick="scrollMealSelector('right')">→</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Meal Modal -->
+    <div class="modal" id="edit-meal-modal">
+        <div class="modal-content-large">
+            <div class="modal-header">
+                <h3>Edit Meal</h3>
+                <button class="close-modal" onclick="closeEditMealModal()">×</button>
+            </div>
+            <form id="edit-meal-form" onsubmit="saveEditMeal(event)">
+                <input type="hidden" id="edit-meal-type">
+                <input type="hidden" id="edit-meal-index">
+                <div class="edit-meal-preview">
+                    <div class="meal-image-large" id="edit-meal-image"></div>
+                    <div>
+                        <h4 id="edit-meal-name"></h4>
+                        <p id="edit-meal-cal-per-serving"></p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-meal-servings">Number of Servings</label>
+                    <input type="number" class="form-input" id="edit-meal-servings" min="0.5" step="0.5" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="submit-btn">Save Changes</button>
+                    <button type="button" class="delete-btn" onclick="deleteMealFromEdit()">Delete Meal</button>
+                    <button type="button" class="cancel-btn" onclick="closeEditMealModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- External JS -->
+    <script src="script.js"></script>
+</body>
+</html>
+ 
